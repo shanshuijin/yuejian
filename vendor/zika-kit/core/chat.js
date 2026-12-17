@@ -171,15 +171,23 @@
       if (m.sid === sidNow()) { render({ force: true }); }
       return m;
     }
-    /* 旧版本留下的 TA 普通 text（TALK 兜底、种子散文、开场白）整段清掉。
-       新规则：TA 的发言只能是 card（自由组句也走 card 的 say 行），
-       所以任何 who=ta + kind=text 都是历史脏数据，不是用户消息。 */
+    /* 旧版本内置的兜底句/种子散文/开场白：只在历史存档里出现过的 TA text 才清，
+       避免误删用户或测试自己插入的旧记录。其余非卡片 TA 文字由 CSS 隐藏。 */
+    var LEGACY_TA_TEXT = {
+      '嗯，我在的。': 1, '你说，我听着呢。': 1, '今天也想和你说说话。': 1, '慢慢来，不着急。': 1,
+      '我把这句收好了。': 1, '那就这样，待会儿再写给你。': 1, '唔，让我想一想。': 1,
+      '你来了呀，今天想写哪一句？': 1,
+      '今天的月亮薄薄的，像一张还没写字的卡。': 1, '唔，那我收下了。': 1,
+      '有一点。风从窗缝里进来，像一句没说完的话。': 1, '晚安，把梦借我一半。': 1
+    };
     function pruneTaText() {
       var list = allMsgs();
       var changed = false;
       for (var i = list.length - 1; i >= 0; i--) {
         var m = list[i];
-        if (m && m.who === 'ta' && m.kind === 'text') { list.splice(i, 1); changed = true; }
+        if (m && m.who === 'ta' && m.kind === 'text' && LEGACY_TA_TEXT[m.text]) {
+          list.splice(i, 1); changed = true;
+        }
       }
       if (changed) persist(list);
       return changed;
