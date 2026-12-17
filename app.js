@@ -27,11 +27,6 @@
     '拉了拉衣角', '弹了一下脑门', '拍了拍肩膀', '碰了碰手背', '捏了捏脸', '敲了敲额头',
     '抱了一下', '点了点鼻尖', '顺了顺头发', '用指尖点了点'
   ];
-  var TALK = [
-    '嗯，我在的。', '你说，我听着呢。', '今天也想和你说说话。', '慢慢来，不着急。',
-    '我把这句收好了。', '那就这样，待会儿再写给你。', '唔，让我想一想。'
-  ];
-
   var DEFAULTS = {
     skin: 'paper', motion: true,
     myName: '我',
@@ -302,21 +297,28 @@
 
     if (!store.get('chat', null)) {
       var t0 = Z.now();
+      /* TA 的每一句都来自字卡库；只有用户的句子与系统提示是普通 text。 */
       var M = [
-        [1, 'ta', '今天的月亮薄薄的，像一张还没写字的卡。'],
+        [1, 'ta', '晚安，把梦借我一半', 'card'],
         [2, 'me', '那第一张就写给你。'],
-        [3, 'ta', '唔，那我收下了。'],
+        [3, 'ta', '灯关了，留一盏给你', 'card'],
         [4, 'me', '今天累吗'],
-        [5, 'ta', '有一点。风从窗缝里进来，像一句没说完的话。'],
+        [5, 'ta', '在忙的话，晚点回我也没关系', 'card'],
         [6, 'me', '那就把这句话收进字卡里。'],
         [7, 'sys', '你们把这句话收进了今晚'],
-        [8, 'ta', '晚安，把梦借我一半。']
+        [8, 'ta', '星星在收网，你早点睡', 'card']
       ];
       store.set('chat', M.map(function (m, i) {
-        return {
-          id: 'seed' + i, who: m[1], kind: 'text', text: m[2],
+        var kind = m[3] === 'card' ? 'card' : 'text';
+        var rec = {
+          id: 'seed' + i, who: m[1], kind: kind, text: m[2],
           ts: t0 - (8 - m[0]) * 3600 * 1000, sid: 'p1', read: true
         };
+        if (kind === 'card') {
+          rec.cardType = 'zika';
+          rec.payload = { cards: [m[2]] };
+        }
+        return rec;
       }));
     }
 
@@ -380,27 +382,31 @@
 
   /* ------------------------------------------------------------------ *
    * 主动消息:每天至多一次(9:00—23:00),默认关闭
-   * 命中 pokeMsgProb 时整条变成一拍,否则落一张字卡/一句话
+   * 命中 pokeMsgProb 时整条变成一拍;否则只发自由组句或字卡库里的卡。
+   * 两者都没有就不发 —— 不再用固定兜底句子。
    * ------------------------------------------------------------------ */
   function taAutoMessage() {
     if (!settings.autoMsgOn || !chatFeature || !app) return false;
     var sid = app.activeId;
+    var sent = false;
     var p = Math.round(clampNum(settings.pokeMsgProb, 0, 100, 20));
     if (settings.pokeOn !== false && p > 0 && Math.random() * 100 < p) {
       chatFeature.poke('ta', sid);
+      sent = true;
     } else {
       var line = SayApp ? SayApp.line() : '';
       if (line) {
         chatFeature.insert({ who: 'ta', kind: 'card', cardType: 'zika', text: line, payload: { cards: [{ id: Z.uid(), text: line, say: 1 }] }, sid: sid });
+        sent = true;
       } else {
         var cards = drawCards(1);
-        if (cards.length && Math.random() < 0.7) {
+        if (cards.length) {
           chatFeature.insert({ who: 'ta', kind: 'card', cardType: 'zika', text: cards[0], payload: { cards: cards }, sid: sid });
-        } else {
-          chatFeature.insert({ who: 'ta', text: Z.pick(TALK), sid: sid });
+          sent = true;
         }
       }
     }
+    if (!sent) return false;
     if (current !== 'chat') toast((app.cur() ? app.cur().name : 'TA') + ' 给你留了一句');
     return true;
   }
@@ -428,7 +434,6 @@
     app.drawCards = drawCards;
     app.sayLine = function () { return SayApp ? SayApp.line() : ''; };
     app.pokePool = function () { return cardsFeature ? cardsFeature.pokes() : []; };
-    app.talkPool = function () { return TALK.slice(); };
 
     app.sched.scheduleDaily('ta-auto', {
       min: 1, max: 1, windowStart: 9, windowEnd: 23,
