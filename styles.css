@@ -249,6 +249,7 @@ main{position:relative;z-index:1;flex:1;min-height:0}
   font-family:var(--f-serif);font-size:14.5px;line-height:1.78;color:var(--ink);
   word-break:break-word;
 }
+#page-chat .zk-msg.ta:not(.has-card):not(.zk-typing-msg){display:none}
 #page-chat .zk-msg.me{flex-direction:row-reverse}
 #page-chat .zk-msg.me .zk-bubble{
   background:var(--slip-me);border-radius:12px 2px 12px 12px;color:var(--ink);
