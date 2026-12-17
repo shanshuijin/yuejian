@@ -524,34 +524,26 @@
         poke('ta', sid);
         return;
       }
+      /* TA 不生成兜底句子：字卡库空了就这一轮不回复。 */
       var cards = (ctx.drawCards && ctx.drawCards(10)) || [];
-      var talk = (ctx.talkPool && ctx.talkPool()) || [];
+      if (!cards.length) return null;
       var count = forceCard ? 1 : Z.randInt(1, 2);
       var made = 0;
       function one() {
-        var useCard = cards.length && (forceCard || Math.random() < 0.72);
-        var m;
-        if (useCard) {
-          var joinMax = Math.max(1, Math.min(3, Math.round(Number(settings().joinMax) || 1)));
-          var n = (joinMax > 1 && Math.random() < 0.45) ? 2 : 1;
-          var picked = drawFrom(cards, n);
-          /* 自由组句：每张卡各自掷一次「造句 / 普通字卡」，能混着来。
-             造句生成失败返回空串，保留原卡，绝不发空消息。 */
-          var mixed = picked.map(function (t) {
-            var line = (ctx.sayLine && ctx.sayLine()) || '';
-            return line ? { id: Z.uid(), text: line, say: 1 } : t;
-          });
-          m = {
-            id: Z.uid(), who: 'ta', kind: 'card', cardType: 'zika',
-            text: mixed.map(function (x) { return typeof x === 'string' ? x : (x && x.text) || ''; }).join(' / '),
-            payload: { cards: mixed }, ts: Z.now(), sid: sid
-          };
-        } else {
-          m = {
-            id: Z.uid(), who: 'ta', kind: 'text',
-            text: talk.length ? Z.pick(talk) : '嗯，我在的。', ts: Z.now(), sid: sid
-          };
-        }
+        var joinMax = Math.max(1, Math.min(3, Math.round(Number(settings().joinMax) || 1)));
+        var n = (joinMax > 1 && Math.random() < 0.45) ? 2 : 1;
+        var picked = drawFrom(cards, n);
+        /* 自由组句：每张卡各自掷一次「造句 / 普通字卡」，能混着来。
+           造句生成失败返回空串，保留原卡，绝不发空消息。 */
+        var mixed = picked.map(function (t) {
+          var line = (ctx.sayLine && ctx.sayLine()) || '';
+          return line ? { id: Z.uid(), text: line, say: 1 } : t;
+        });
+        var m = {
+          id: Z.uid(), who: 'ta', kind: 'card', cardType: 'zika',
+          text: mixed.map(function (x) { return typeof x === 'string' ? x : (x && x.text) || ''; }).join(' / '),
+          payload: { cards: mixed }, ts: Z.now(), sid: sid
+        };
         if (made === 0) attachTaQuote(m, sid);
         addMsg(m);
         ctx.bus.emit('chat:ta-msg', { text: m.text, sid: sid, who: 'ta' });
@@ -727,12 +719,6 @@
         ctx.bus.on('chat:mark-read', readHandler);
         profileHandler = function () { renderChrome(); render(); };
         ctx.bus.on('profile:changed', profileHandler);
-        var opener = function () {
-          if (!hostMsgs().length) {
-            addMsg({ id: Z.uid(), who: 'ta', kind: 'text', text: '你来了呀，今天想写哪一句？', ts: Z.now(), sid: sidNow() });
-          }
-        };
-        if (!hostMsgs().length) later(sidNow(), 700, opener);
         scrollBottom();
       },
       unmount: function () {
