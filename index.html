@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FDFCFB">
+<meta name="description" content="月笺 · 一间用字卡说话的小屋。聊天、字卡库、链接测试、自由组句。">
+<title>月笺 · 字卡小屋</title>
+<link rel="stylesheet" href="styles.css">
+<script src="vendor/zika-kit/engine.js" defer></script>
+<script src="vendor/zika-kit/idb-store.js" defer></script>
+<script src="vendor/zika-kit/media.js" defer></script>
+<script src="vendor/zika-kit/core/chat.js" defer></script>
+<script src="vendor/zika-kit/features/cards.js" defer></script>
+<script src="vendor/zika-kit/features/link-chart.js" defer></script>
+<script src="vendor/zika-kit/features/say-core.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+
+<div class="desk" aria-hidden="true">
+  <div class="desk-moon"></div>
+</div>
+
+<div class="shell">
+  <div class="sky" aria-hidden="true">
+    <div class="dust" id="dust"></div>
+  </div>
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">笺</span>
+      <span class="brand-name">月笺</span>
+      <span class="brand-sub">字卡小屋</span>
+    </div>
+    <div class="mast-meta">
+      <span class="clock" id="clock">--:--</span>
+      <span class="date" id="dateText">--.--</span>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="page page-chat" id="page-chat" data-page="chat" aria-label="聊天">
+      <div class="chat-frame" id="chatHost"></div>
+    </section>
+
+    <section class="page page-lib" id="page-cards" data-page="cards" aria-labelledby="libTitle">
+      <div class="lib-head">
+        <div class="lib-top">
+          <h2 class="page-title" id="libTitle">字卡库<span class="count" id="cardCount">0 张</span></h2>
+          <button class="mini lib-more" id="libMore" aria-label="更多字卡操作">⋯</button>
+        </div>
+        <div class="search">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20 20"/></svg>
+          <input id="cardSearch" type="search" placeholder="找一句话" aria-label="搜索字卡">
+        </div>
+      </div>
+      <div class="ribbons" id="groupBar" role="group" aria-label="字卡分组"></div>
+      <div class="board" id="board"></div>
+      <p class="board-empty" id="boardEmpty" hidden>这里还是空的，写第一张字卡吧。</p>
+      <button class="fab" id="cardAdd" aria-label="写一张字卡">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>
+      </button>
+    </section>
+
+    <section class="page page-apps" id="page-apps" data-page="apps" aria-labelledby="appsTitle">
+      <h2 class="page-title" id="appsTitle">应用<span class="count" id="appCount">2 个</span></h2>
+      <p class="apps-lead">小工具收在这里，聊天和字卡都不会被打断。</p>
+      <div class="app-grid">
+        <button class="app-card" type="button" data-app="link">
+          <span class="app-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9.4 14.6 14.6 9.4"/><path d="M10.4 7.4 12 5.8a3.6 3.6 0 0 1 5.1 5.1l-1.6 1.6"/><path d="M13.6 16.6 12 18.2a3.6 3.6 0 0 1-5.1-5.1l1.6-1.6"/></svg>
+          </span>
+          <span class="app-main"><b>链接测试<em class="app-new">新</em></b><small id="appLinkSub">3 道题 · 还没测过</small></span>
+          <span class="app-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg></span>
+        </button>
+        <button class="app-card" type="button" data-app="say">
+          <span class="app-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4.8 7.2h8.6M4.8 11.2h5.4"/><path d="M13.4 13.2h5.8v5.2h-3.6l-2.2 2.1v-2.1h-.8v-5.2z"/></svg>
+          </span>
+          <span class="app-main"><b>自由组句<em class="app-new">新</em></b><small id="appSaySub">13 类词 · 352 个</small></span>
+          <span class="app-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg></span>
+        </button>
+      </div>
+      <p class="footnote">链接测试不是网页测速：你出题、梦角随机作答；自由组句是模板拼句，不是 AI。</p>
+    </section>
+
+    <section class="page page-link" id="page-link" data-page="link" aria-labelledby="linkTitle">
+      <div class="sub-head">
+        <button class="pg-back" type="button" data-back="apps" aria-label="返回应用">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg>
+        </button>
+        <div class="sub-title"><h2 id="linkTitle">链接测试</h2><p id="lkSub">0 道题 · 测过 0 次</p></div>
+        <button class="mini lk-add" id="lkAdd" type="button" aria-label="加一道题">＋ 加题</button>
+      </div>
+      <div class="qtabs" id="lkTabs" role="tablist" aria-label="链接测试视图">
+        <button class="qtab on" type="button" data-lkview="run" role="tab">测试</button>
+        <button class="qtab" type="button" data-lkview="hist" role="tab">往期结果<span class="n" id="lkHistCount">0</span></button>
+      </div>
+      <div id="linkBody"></div>
+    </section>
+
+    <section class="page page-say" id="page-say" data-page="say" aria-labelledby="sayTitle">
+      <div class="sub-head">
+        <button class="pg-back" type="button" data-back="apps" aria-label="返回应用">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg>
+        </button>
+        <div class="sub-title"><h2 id="sayTitle">自由组句</h2><p id="saySub">13 类词 · 共 352 个</p></div>
+        <button class="mini lk-add" id="sayAdd" type="button" aria-label="加一个词">＋ 加词</button>
+      </div>
+      <div id="sayBody"></div>
+    </section>
+
+    <section class="page page-set" id="page-settings" data-page="settings" aria-labelledby="setTitle">
+      <h2 class="page-title" id="setTitle">设置</h2>
+
+      <div class="set-block">
+        <h3 class="set-h">我们</h3>
+        <label class="row" for="setMyName"><span>我的昵称</span><input id="setMyName" maxlength="12" autocomplete="off" placeholder="我"></label>
+        <div class="row">
+          <span>我的头像</span>
+          <div class="av-row">
+            <span class="av-prev" id="avMePrev" aria-hidden="true"></span>
+            <button class="mini" id="avMePick">换一张</button>
+            <button class="mini" id="avMeReset">默认</button>
+          </div>
+        </div>
+        <label class="row" for="setName"><span>TA 的昵称</span><input id="setName" maxlength="12" autocomplete="off"></label>
+        <label class="row" for="setMotto"><span>TA 的签名</span><input id="setMotto" maxlength="24" autocomplete="off"></label>
+        <div class="row">
+          <span>TA 的头像</span>
+          <div class="av-row">
+            <span class="av-prev" id="avTaPrev" aria-hidden="true"></span>
+            <button class="mini" id="avTaPick">换一张</button>
+            <button class="mini" id="avTaReset">默认</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-block">
+        <h3 class="set-h">纸与光</h3>
+        <div class="row">
+          <span>纸色</span>
+          <div class="skins" id="skinPick">
+            <button class="skin" data-skin="paper" aria-label="暖纸"><i></i></button>
+            <button class="skin" data-skin="mist" aria-label="雾蓝"><i></i></button>
+            <button class="skin" data-skin="night" aria-label="月夜"><i></i></button>
+          </div>
+        </div>
+        <div class="row"><span>动效</span><button class="switch" id="setMotion" role="switch" aria-checked="true" aria-label="动效"><i></i></button></div>
+        <div class="row">
+          <span>聊天背景</span>
+          <div class="av-row">
+            <span class="wall-prev" id="wallPrev">无</span>
+            <button class="mini" id="wallPick">换一张</button>
+            <button class="mini" id="wallReset">恢复</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-block">
+        <h3 class="set-h">聊天底盘</h3>
+        <div class="row"><span>拍一拍</span><button class="switch" id="setPoke" role="switch" aria-checked="true" aria-label="拍一拍"><i></i></button></div>
+        <div class="row"><span>主动找我说话<small class="row-note">每天至多一次 · 9:00—23:00</small></span><button class="switch" id="setAutoMsg" role="switch" aria-checked="false" aria-label="主动找我说话"><i></i></button></div>
+        <div id="chatbaseRows"></div>
+        <div class="row"><span>显示撤回了什么</span><button class="switch" id="setRecShow" role="switch" aria-checked="true" aria-label="显示撤回了什么"><i></i></button></div>
+        <p class="set-note">点聊天里的头像、或者输入条左边的「拍」，都能拍 TA 一下。主动消息默认关着，打开后 TA 每天最多来找你一次。</p>
+      </div>
+
+      <div class="set-block">
+        <h3 class="set-h">自由组句</h3>
+        <div class="row"><span>让 TA 用自由组句说话<small class="row-note">关=完全走字卡</small></span><button class="switch" id="setSayOn" role="switch" aria-checked="true" aria-label="自由组句"><i></i></button></div>
+        <div class="row row-range">
+          <span><b>每张回复是造句的概率</b><small>0=全字卡，100=全造句，中间=混着来</small></span>
+          <div class="range"><input type="range" min="0" max="100" step="5" data-set="sayJoinP" aria-label="每张回复是造句的概率"><output data-out="sayJoinP">60%</output></div>
+        </div>
+        <details class="set-more">
+          <summary>更多组句参数</summary>
+          <div id="sayRows"></div>
+        </details>
+        <p class="set-note">造句是模板生成的，不是 AI；语法不过会整句重来。词库在「应用 → 自由组句」里改。</p>
+      </div>
+
+      <div class="set-block">
+        <h3 class="set-h">字卡</h3>
+        <div class="row"><span>已存 <b id="setCardCount">0</b> 张</span>
+          <div class="row-acts">
+            <button class="mini" id="exportCards">导出</button>
+            <button class="mini" id="importCards">导入 milk</button>
+          </div>
+        </div>
+        <button class="row row-btn danger" id="clearCards">清空字卡库</button>
+      </div>
+
+      <div class="set-block">
+        <h3 class="set-h">关于</h3>
+        <p class="about">月笺 · v0.5 字卡小屋<br>聊天、字卡、应用都落在本机（IndexedDB），接上后台就能连网。</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dock" aria-label="主导航">
+    <button class="dock-item on" data-go="chat" aria-current="page">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15v9.2h-7.4L7.6 19v-3.3H4.5z"/><path d="M10 10.6h4M10 13h2.4"/></svg>
+      <span>聊天</span>
+    </button>
+    <button class="dock-item" data-go="cards">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6.6" width="10.4" height="13" rx="1.4"/><path d="M8.4 3.8h10.2v13.6"/></svg>
+      <span>字卡</span>
+    </button>
+    <button class="dock-item" data-go="apps">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg>
+      <span>应用</span>
+    </button>
+    <button class="dock-item" data-go="settings">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h8.2M16.8 8h2.7M4.5 16h2.7M11.3 16h8.2"/><circle cx="14.7" cy="8" r="2.1"/><circle cx="9.2" cy="16" r="2.1"/></svg>
+      <span>设置</span>
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<div id="cardsHost" hidden></div>
+
+<noscript><p class="noscript">月笺需要开启 JavaScript 才能翻开。</p></noscript>
+</body>
+</html>
