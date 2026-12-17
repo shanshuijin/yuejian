@@ -171,6 +171,19 @@
       if (m.sid === sidNow()) { render({ force: true }); }
       return m;
     }
+    /* 旧版本留下的 TA 普通 text（TALK 兜底、种子散文、开场白）整段清掉。
+       新规则：TA 的发言只能是 card（自由组句也走 card 的 say 行），
+       所以任何 who=ta + kind=text 都是历史脏数据，不是用户消息。 */
+    function pruneTaText() {
+      var list = allMsgs();
+      var changed = false;
+      for (var i = list.length - 1; i >= 0; i--) {
+        var m = list[i];
+        if (m && m.who === 'ta' && m.kind === 'text') { list.splice(i, 1); changed = true; }
+      }
+      if (changed) persist(list);
+      return changed;
+    }
     function markRead(sid) {
       sid = sid || sidNow();
       var list = allMsgs();
@@ -707,6 +720,7 @@
         msgList = q('.zk-msgs');
         renderChrome();
         bind();
+        pruneTaText();
         render({ force: true });
         switchHandler = function () {
           quote = null;
